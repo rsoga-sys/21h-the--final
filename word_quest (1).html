@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>21H THE FINAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-dark:#0a0e27;
+  --bg-mid:#1a1f3a;
+  --bg-card:rgba(26,31,58,0.88);
+  --border:rgba(251,191,36,0.4);
+  --text-main:#f0e9d6;
+  --text-dim:#9ca0c0;
+  --gold:#fbbf24;
+  --coral:#f97316;
+  --purple:#a855f7;
+  --pink:#ec4899;
+  --green:#22c55e;
+  --red:#ef4444;
+  --blue:#60a5fa;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Noto Sans JP',sans-serif;
+  background:radial-gradient(ellipse at top,#1a1f3a 0%,#0a0e27 60%),#0a0e27;
+  color:var(--text-main);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%,white,transparent),
+    radial-gradient(1px 1px at 60% 70%,white,transparent),
+    radial-gradient(1.5px 1.5px at 50% 50%,white,transparent),
+    radial-gradient(1px 1px at 80% 10%,white,transparent),
+    radial-gradient(2px 2px at 90% 60%,white,transparent),
+    radial-gradient(1px 1px at 33% 80%,white,transparent),
+    radial-gradient(1.5px 1.5px at 15% 65%,white,transparent),
+    radial-gradient(1px 1px at 75% 35%,white,transparent);
+  background-size:100% 100%;
+  opacity:0.35;z-index:0;pointer-events:none;
+}
+.app{max-width:900px;margin:0 auto;padding:24px 20px 48px;position:relative;z-index:1}
+.pixel{font-family:'DotGothic16',monospace}
+.en-pixel{font-family:'Press Start 2P',monospace}
+
+/* Floating BGM control */
+.mute-btn{
+  position:fixed;top:14px;right:14px;z-index:50;
+  width:46px;height:46px;
+  background:var(--bg-mid);
+  border:2px solid var(--gold);
+  color:var(--gold);
+  font-size:18px;cursor:pointer;
+  border-radius:4px;
+  display:grid;place-items:center;
+  font-family:'DotGothic16',monospace;
+  box-shadow:0 4px 0 rgba(0,0,0,0.3);
+  transition:background .15s,transform .1s;
+}
+.mute-btn:hover{background:rgba(251,191,36,0.18)}
+.mute-btn:active{transform:translateY(1px)}
+.mute-btn.muted{color:var(--text-dim);border-color:var(--text-dim)}
+
+/* ===== Title Screen ===== */
+.title-screen{text-align:center;padding:40px 10px 20px}
+.title-emblem{font-size:90px;margin-bottom:8px;animation:float 3.5s ease-in-out infinite;line-height:1}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.title-main{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(22px,5vw,42px);
+  color:var(--gold);
+  text-shadow:3px 3px 0 var(--coral),6px 6px 0 rgba(0,0,0,0.4);
+  letter-spacing:0.04em;line-height:1.25;margin-bottom:10px;
+}
+.title-sub{font-family:'DotGothic16',monospace;font-size:clamp(16px,3vw,22px);color:var(--text-main);margin-bottom:28px;letter-spacing:0.08em}
+
+/* Name input on title screen */
+.name-input-wrap{margin:8px auto 22px;max-width:340px}
+.name-label{display:block;font-family:'DotGothic16',monospace;color:var(--gold);font-size:14px;letter-spacing:0.06em;margin-bottom:8px;text-align:center}
+.name-input{
+  font-family:'DotGothic16',monospace;font-size:20px;
+  background:var(--bg-mid);color:var(--text-main);
+  border:3px solid var(--gold);outline:none;
+  padding:10px 14px;text-align:center;
+  width:100%;letter-spacing:0.05em;border-radius:4px;
+  transition:box-shadow .15s;
+}
+.name-input:focus{box-shadow:0 0 0 4px rgba(251,191,36,0.25)}
+.name-input::placeholder{color:var(--text-dim);opacity:0.7}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;filter:grayscale(0.5)}
+
+/* Hearts life display */
+.hearts-display{display:flex;gap:6px;font-size:26px;line-height:1;margin-top:4px}
+.hearts-display .heart{transition:transform .25s,opacity .25s,filter .25s}
+.hearts-display .heart.lost{opacity:0.35;filter:grayscale(1) brightness(0.6)}
+
+/* Player tag for final screen */
+.player-tag{
+  display:inline-block;
+  background:rgba(0,0,0,0.32);
+  border:2px solid var(--gold);
+  padding:10px 28px;border-radius:4px;margin:8px 0 4px;
+}
+.player-tag .tag-label{
+  font-family:'Press Start 2P',monospace;
+  font-size:9px;color:var(--text-dim);
+  letter-spacing:0.15em;margin-bottom:6px;
+}
+.player-tag .tag-name{
+  font-family:'DotGothic16',monospace;
+  font-size:24px;color:var(--gold);
+  letter-spacing:0.06em;word-break:break-word;
+}
+.btn-primary{
+  font-family:'DotGothic16',monospace;
+  font-size:22px;
+  background:linear-gradient(180deg,#fde047,#d97706);
+  color:#1a1f3a;
+  border:3px solid #1a1f3a;
+  outline:3px solid var(--gold);
+  padding:14px 38px;cursor:pointer;font-weight:bold;
+  box-shadow:0 0 0 6px rgba(251,191,36,0.18);
+  transition:transform .15s,filter .15s;
+  letter-spacing:0.06em;
+}
+.btn-primary:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn-primary:active{transform:translateY(1px)}
+.title-rules{
+  margin-top:36px;
+  background:var(--bg-card);
+  border:2px solid var(--border);
+  padding:18px 22px;
+  text-align:left;border-radius:4px;
+}
+.title-rules h3{font-family:'DotGothic16',monospace;font-size:18px;color:var(--gold);margin-bottom:10px}
+.title-rules ul{list-style:none;font-size:14px;line-height:1.9}
+.title-rules li::before{content:'▸ ';color:var(--coral);margin-right:4px}
+
+/* ===== Battle Screen ===== */
+.battle{display:flex;flex-direction:column;gap:14px}
+.battle-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.stage-label{font-family:'DotGothic16',monospace;background:var(--coral);color:white;padding:5px 14px;letter-spacing:0.12em;font-size:13px;border-radius:2px}
+.stage-label.s2{background:var(--purple)}
+.score-info{display:flex;gap:14px;font-family:'DotGothic16',monospace;font-size:13px;color:var(--text-dim)}
+.score-info strong{color:var(--gold);font-family:'Press Start 2P',monospace;font-size:11px;margin-left:4px}
+
+.enemy-panel,.player-panel{
+  background:var(--bg-card);
+  border:2px solid var(--border);
+  padding:16px 18px;border-radius:4px;
+  display:flex;align-items:center;gap:16px;
+  transition:background .25s;
+}
+.enemy-panel{padding:20px}
+.enemy-avatar{
+  font-size:64px;line-height:1;
+  width:96px;height:96px;
+  display:grid;place-items:center;
+  background:rgba(0,0,0,0.35);
+  border:2px solid var(--border);
+  border-radius:4px;flex-shrink:0;
+  position:relative;
+  transition:transform .15s;
+}
+.enemy-avatar.hit{animation:hit-shake .35s}
+@keyframes hit-shake{
+  0%,100%{transform:translateX(0) rotate(0)}
+  20%{transform:translateX(-8px) rotate(-3deg)}
+  40%{transform:translateX(8px) rotate(3deg)}
+  60%{transform:translateX(-6px) rotate(-2deg)}
+  80%{transform:translateX(6px) rotate(2deg)}
+}
+.enemy-info{flex:1;min-width:0}
+.enemy-name{font-family:'DotGothic16',monospace;font-size:22px;margin-bottom:8px}
+.enemy-title{font-family:'DotGothic16',monospace;font-size:12px;color:var(--text-dim);letter-spacing:0.1em;margin-bottom:6px}
+.hp-bar-wrapper{display:flex;align-items:center;gap:8px}
+.hp-label{font-family:'DotGothic16',monospace;font-size:14px;color:var(--gold);min-width:30px}
+.hp-bar{flex:1;height:18px;background:#2a1010;border:2px solid #4a2020;position:relative;overflow:hidden}
+.hp-fill{height:100%;background:linear-gradient(180deg,#ef4444,#b91c1c);transition:width .6s cubic-bezier(0.4,0,0.2,1);position:relative}
+.hp-fill::after{content:'';position:absolute;top:0;left:0;right:0;height:35%;background:rgba(255,255,255,0.25)}
+.hp-text{font-family:'Press Start 2P',monospace;font-size:10px;min-width:74px;text-align:right}
+
+.player-panel{padding:12px 18px}
+.player-avatar{font-size:30px;width:52px;height:52px;display:grid;place-items:center;background:rgba(34,197,94,0.15);border:2px solid rgba(34,197,94,0.4);flex-shrink:0}
+.player-info{flex:1;min-width:0}
+.player-name{font-family:'DotGothic16',monospace;font-size:15px;color:var(--green);margin-bottom:4px}
+.player-panel .hp-fill{background:linear-gradient(180deg,#22c55e,#15803d)}
+.combo-badge{font-family:'DotGothic16',monospace;background:var(--bg-mid);border:2px solid var(--gold);padding:4px 10px;font-size:14px;color:var(--gold);min-width:60px;text-align:center}
+.combo-badge.hot{background:var(--gold);color:#1a1f3a;animation:pulse 0.9s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+.battle-stage{position:relative;min-height:18px}
+.damage-num{position:absolute;left:50%;top:0;transform:translateX(-50%);font-family:'Press Start 2P',monospace;font-size:32px;font-weight:bold;pointer-events:none;animation:dmgFloat 1.2s cubic-bezier(0.2,0.8,0.4,1) forwards;text-shadow:3px 3px 0 rgba(0,0,0,0.7);white-space:nowrap}
+.damage-num.enemy-dmg{color:var(--gold)}
+.damage-num.player-dmg{color:#fca5a5}
+.damage-num.crit{color:var(--coral);font-size:44px}
+@keyframes dmgFloat{
+  0%{transform:translate(-50%,0) scale(0.5);opacity:0}
+  20%{transform:translate(-50%,-20px) scale(1.3);opacity:1}
+  100%{transform:translate(-50%,-90px) scale(0.9);opacity:0}
+}
+.flash-red{animation:flashRed .45s}
+@keyframes flashRed{0%,100%{background:var(--bg-card)}50%{background:rgba(239,68,68,0.28)}}
+.flash-gold{animation:flashGold .45s}
+@keyframes flashGold{0%,100%{background:var(--bg-card)}50%{background:rgba(251,191,36,0.18)}}
+
+/* ===== Question Card ===== */
+.question-card{
+  background:var(--bg-card);
+  border:3px solid var(--gold);
+  border-radius:6px;padding:22px;
+  box-shadow:0 6px 0 rgba(0,0,0,0.3);
+}
+.q-type-label{display:inline-block;font-family:'DotGothic16',monospace;background:var(--gold);color:#1a1f3a;padding:4px 12px;font-size:13px;margin-bottom:14px;letter-spacing:0.06em;font-weight:bold}
+.q-type-label.vocab{background:var(--blue);color:#0a0e27}
+.q-type-label.tf{background:#34d399;color:#0a0e27}
+.q-type-label.trans{background:var(--coral);color:#0a0e27}
+.q-type-label.listen{background:var(--purple);color:white}
+.q-power{float:right;font-family:'Press Start 2P',monospace;font-size:10px;color:var(--gold);margin-top:3px}
+.q-prompt{font-size:17px;line-height:1.65;margin-bottom:8px;white-space:pre-line}
+.q-prompt-en{font-size:16px;line-height:1.65;color:var(--text-main);background:rgba(0,0,0,0.28);padding:12px 16px;border-left:4px solid var(--coral);margin:12px 0;font-style:italic}
+.listen-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.listen-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'DotGothic16',monospace;font-size:16px;
+  background:var(--purple);color:white;
+  border:2px solid #1a1f3a;outline:2px solid var(--purple);
+  padding:9px 18px;cursor:pointer;
+}
+.listen-btn:hover{filter:brightness(1.15)}
+.listen-btn:disabled{opacity:0.5;cursor:wait}
+.listen-btn .ico{font-size:20px}
+.play-count{font-family:'DotGothic16',monospace;font-size:13px;color:var(--text-dim)}
+
+.answers{display:grid;gap:9px;margin-top:14px}
+.answer-btn{
+  font-family:'Noto Sans JP',sans-serif;font-size:15px;
+  background:var(--bg-mid);color:var(--text-main);
+  border:2px solid rgba(251,191,36,0.3);
+  padding:12px 16px;text-align:left;cursor:pointer;
+  display:flex;gap:12px;align-items:flex-start;
+  transition:all .15s;line-height:1.5;
+}
+.answer-btn:hover:not(:disabled){background:rgba(251,191,36,0.12);border-color:var(--gold);transform:translateX(4px)}
+.answer-btn:disabled{cursor:not-allowed;opacity:0.7}
+.answer-key{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--gold);flex-shrink:0;min-width:18px;line-height:1.5}
+.answer-btn.correct{background:rgba(34,197,94,0.18);border-color:var(--green);opacity:1}
+.answer-btn.correct .answer-key{color:var(--green)}
+.answer-btn.wrong{background:rgba(239,68,68,0.18);border-color:var(--red);opacity:1}
+.answer-btn.wrong .answer-key{color:var(--red)}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:4px;font-size:14.5px;line-height:1.65;animation:slideIn .3s ease-out}
+.feedback.good{background:rgba(34,197,94,0.13);border-left:4px solid var(--green)}
+.feedback.bad{background:rgba(239,68,68,0.13);border-left:4px solid var(--red)}
+.feedback-header{font-family:'DotGothic16',monospace;font-size:18px;margin-bottom:6px}
+.feedback.good .feedback-header{color:var(--green)}
+.feedback.bad .feedback-header{color:var(--red)}
+@keyframes slideIn{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.next-btn{font-family:'DotGothic16',monospace;font-size:18px;background:var(--gold);color:#1a1f3a;border:2px solid #1a1f3a;outline:2px solid var(--gold);padding:11px 26px;cursor:pointer;margin-top:14px;font-weight:bold;letter-spacing:0.05em}
+.next-btn:hover{filter:brightness(1.1)}
+
+/* ===== Screen Cards (intro/clear/over/final) ===== */
+.screen-card{background:var(--bg-card);border:3px solid var(--gold);padding:30px 24px;text-align:center;border-radius:6px}
+.screen-card.s2{border-color:var(--purple)}
+.screen-card h2{font-family:'DotGothic16',monospace;font-size:28px;color:var(--coral);margin-bottom:8px}
+.screen-card.s2 h2{color:var(--purple)}
+.screen-card .subtitle{font-family:'DotGothic16',monospace;color:var(--text-dim);margin-bottom:18px;font-size:14px;letter-spacing:0.08em}
+.enemy-reveal{margin:18px 0}
+.enemy-reveal .av{font-size:80px;display:inline-block;animation:bobIn .8s ease-out}
+@keyframes bobIn{0%{transform:translateY(-40px) scale(0.3);opacity:0}60%{transform:translateY(8px) scale(1.1);opacity:1}100%{transform:translateY(0) scale(1)}}
+.enemy-reveal .name{font-family:'DotGothic16',monospace;font-size:22px;color:var(--gold);margin-top:4px}
+.enemy-reveal .quote{font-family:'DotGothic16',monospace;font-size:14px;color:var(--text-dim);margin-top:8px;font-style:italic}
+
+.passage-toggle{font-family:'DotGothic16',monospace;background:transparent;color:var(--gold);border:2px solid var(--gold);padding:6px 14px;font-size:14px;cursor:pointer;margin:8px 0}
+.passage-toggle:hover{background:rgba(251,191,36,0.1)}
+.passage-box{background:rgba(0,0,0,0.32);border:2px solid rgba(251,191,36,0.3);padding:16px 18px;text-align:left;margin:12px 0 18px;font-size:14px;line-height:1.85;max-height:240px;overflow-y:auto}
+
+.victory-emblem{font-size:88px;margin:12px 0;display:inline-block;animation:vicSpin 1.8s ease-in-out infinite}
+@keyframes vicSpin{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.06)}}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:22px 0}
+.result-card{background:var(--bg-mid);border:2px solid var(--gold);padding:12px 8px}
+.result-card .lbl{font-family:'DotGothic16',monospace;font-size:13px;color:var(--text-dim);letter-spacing:0.05em}
+.result-card .val{font-family:'Press Start 2P',monospace;font-size:18px;color:var(--gold);margin-top:5px}
+.final-victory h1{font-family:'Press Start 2P',monospace;font-size:clamp(20px,4.5vw,30px);color:var(--gold);margin-bottom:8px;text-shadow:3px 3px 0 var(--coral);line-height:1.4;letter-spacing:0.04em}
+.big-congrats{font-family:'DotGothic16',monospace;font-size:clamp(22px,4.5vw,32px);color:var(--gold);margin:14px 0 8px;letter-spacing:0.1em}
+.teacher-callout{background:linear-gradient(135deg,rgba(251,191,36,0.20),rgba(249,115,22,0.20));border:3px dashed var(--gold);padding:22px 20px;margin:22px auto;max-width:520px;font-family:'DotGothic16',monospace;font-size:clamp(16px,3.2vw,20px);line-height:1.85;color:var(--text-main);border-radius:8px;animation:callout-pulse 2.4s ease-in-out infinite}
+.teacher-callout strong{color:var(--gold);font-size:1.18em;letter-spacing:0.05em}
+.teacher-callout .icon{font-size:36px;display:block;margin-bottom:10px;line-height:1}
+@keyframes callout-pulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0.4)}50%{box-shadow:0 0 28px 6px rgba(251,191,36,0.35)}}
+.clear-stamp{font-family:'DotGothic16',monospace;font-size:13px;color:var(--text-dim);margin:8px 0 14px;letter-spacing:0.05em}
+.clear-stamp strong{color:var(--gold);font-family:'Press Start 2P',monospace;font-size:11px;margin-left:6px}
+.medal{font-family:'DotGothic16',monospace;font-size:22px;color:var(--gold);margin:10px 0}
+
+.game-over h2{color:var(--red);font-size:32px}
+.gameover-emblem{font-size:72px;margin:12px 0;filter:grayscale(0.4);opacity:0.85}
+
+/* ===== Responsive ===== */
+@media (max-width:600px){
+  .app{padding:16px 12px 40px}
+  .mute-btn{width:38px;height:38px;font-size:15px;top:10px;right:10px}
+  .enemy-avatar{font-size:50px;width:72px;height:72px}
+  .enemy-name{font-size:18px}
+  .question-card{padding:16px}
+  .q-prompt{font-size:15px}
+  .q-prompt-en{font-size:14px;padding:10px 12px}
+  .answer-btn{font-size:14px;padding:10px 12px}
+  .screen-card{padding:22px 16px}
+  .screen-card h2{font-size:22px}
+  .victory-emblem{font-size:72px}
+  .title-emblem{font-size:72px}
+  .btn-primary{font-size:18px;padding:12px 28px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01s!important;transition-duration:0.01s!important}
+}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<button id="muteBtn" class="mute-btn" aria-label="BGM切替" title="BGM ON/OFF">🔊</button>
+<main class="app" id="app"></main>
+
+<script>
+// ============================================================
+//  GAME DATA - 30 questions total (15 per stage)
+// ============================================================
+const STAGES = [
+  {
+    id: 1,
+    name: "ブラーノ島の謎",
+    nameEn: "The Mystery of Burano",
+    accent: "s1",
+    bgmTrack: "stage1",
+    enemy: {
+      name: "霧の島の番人",
+      title: "GUARDIAN OF THE MISTY ISLE",
+      avatar: "🌫️",
+      hp: 240,
+      quote: "「色彩を読み解いた者だけが、霧を越えてゆける…」"
+    },
+    passage: `During the spring vacation, I went to Italy with my family and I visited the island of Burano by myself. It took 40 minutes to get to the island by water-bus from Venice. The sea breeze was salty but cool!
+When I arrived, I was surprised because the houses were so colorful. They were very different from those in my country, Japan. I thought to myself, "This scenery is just what I wanted to see!"
+After having lunch, I went to a souvenir shop. Outside, a woman was making lace. Burano is famous for its beautiful lace products. I asked the woman about the island's colorful houses. She said, "We have thick fog in winter, so sometimes the fishermen have trouble finding their houses from offshore. Because of the vivid colors, they can return home safely."
+I really enjoyed my time on Burano.`,
+    questions: [
+      {
+        type: "vocab",
+        prompt: '本文中の "souvenir" の意味として最も適切なものはどれ？',
+        choices: ["観光地", "お土産", "船着き場", "海"],
+        answer: 1,
+        explain: 'souvenir = お土産。本文では a souvenir shop（お土産屋）として登場しているよ。'
+      },
+      {
+        type: "tf",
+        prompt: '本文の内容と合っていますか？\n"It took 30 minutes to get to Burano from Venice."',
+        choices: ["True（合っている）", "False（合っていない）"],
+        answer: 1,
+        explain: '本文には "It took 40 minutes ..." とあり、30分ではなく 40分。'
+      },
+      {
+        type: "vocab",
+        prompt: '本文中の "sea breeze" の意味として最も適切なものはどれ？',
+        choices: ["海風", "海の音", "海岸線", "海の色"],
+        answer: 0,
+        explain: 'sea breeze = 海風／潮風。"The sea breeze was salty but cool!" の一節で登場。'
+      },
+      {
+        type: "listen",
+        prompt: "音声を聞いて、内容に合うものを選びなさい。",
+        audio: "Burano is famous for its beautiful lace products.",
+        question: "What is Burano famous for?",
+        choices: [
+          "delicious pasta",
+          "tall mountains",
+          "beautiful lace products",
+          "old churches"
+        ],
+        answer: 2,
+        explain: 'be famous for ~ =「〜で有名」。lace products = レース製品 を聞き取れたかがポイント。'
+      },
+      {
+        type: "tf",
+        prompt: '本文の内容と合っていますか？\n"The houses on Burano are very different from those in Japan."',
+        choices: ["True（合っている）", "False（合っていない）"],
+        answer: 0,
+        explain: '本文 "They were very different from those in my country, Japan." と一致。'
+      },
+      {
+        type: "vocab",
+        prompt: '本文中の "vivid" の意味として最も適切なものはどれ？',
+        choices: ["古い", "鮮やかな", "暗い", "やわらかい"],
+        answer: 1,
+        explain: 'vivid colors = 鮮やかな色。家を見つけやすくする理由として登場するよ。'
+      },
+      {
+        type: "trans",
+        prompt: '次の英文の和訳として最も適切なものを選びなさい。',
+        english: "Because of the vivid colors, they can return home safely.",
+        choices: [
+          "鮮やかな色のせいで、彼らは家に帰れない。",
+          "鮮やかな色のおかげで、彼らは安全に家へ帰ることができる。",
+          "彼らは家に帰るために、家を鮮やかに塗る。",
+          "鮮やかな色は危険なので、家に帰る必要がある。"
+        ],
+        answer: 1,
+        explain: 'Because of ~ =「〜のおかげで／〜のせいで」。文脈から「おかげで」のニュアンス。can = 「〜できる」。'
+      },
+      {
+        type: "listen",
+        prompt: "音声を聞いて、内容に合うものを選びなさい。",
+        audio: "It took 40 minutes to get to the island by water-bus from Venice.",
+        question: "How long did it take to get to the island?",
+        choices: [
+          "fourteen minutes",
+          "forty minutes",
+          "fifty minutes",
+          "about an hour"
+        ],
+        answer: 1,
+        explain: '"It took 40 minutes" を正確に。14 (fourteen) と 40 (forty) は混同しやすい！'
+      },
+      {
+        type: "tf",
+        prompt: '本文の内容と合っていますか？\n"The writer visited Burano with her family."',
+        choices: ["True（合っている）", "False（合っていない）"],
+        answer: 1,
+        explain: 'イタリアには家族と行ったが、ブラーノ島へは "by myself"（一人で）行った。'
+      },
+      {
+        type: "vocab",
+        prompt: '本文中の "fog" の意味として最も適切なものはどれ？',
+        choices: ["雪", "雨", "霧", "風"],
+        answer: 2,
+        explain: 'fog = 霧。"thick fog in winter"（冬の濃い霧）が島の風景の鍵になっている。'
+      },
+      {
+        type: "listen",
+        prompt: "音声を聞いて、内容に合うものを選びなさい。",
+        audio: "When I arrived, I was surprised because the houses were so colorful.",
+        question: "Why was the writer surprised?",
+        choices: [
+          "Because the houses were so old.",
+          "Because the houses were so colorful.",
+          "Because the food was so delicious.",
+          "Because she met an old friend."
+        ],
+        answer: 1,
+        explain: 'because節を聞き取ろう。"the houses were so colorful" が驚いた理由。'
+      },
+      {
+        type: "vocab",
+        prompt: '本文中の "offshore" の意味として最も適切なものはどれ？',
+        choices: ["岸辺で", "山の上で", "沖合で", "船の中で"],
+        answer: 2,
+        explain: 'offshore = 沖合で／沖の方で。漁師が沖から家を見つける、という文脈。'
+      },
+      {
+        type: "trans",
+        prompt: '次の英文の和訳として最も適切なものを選びなさい。',
+        english: 'I thought to myself, "This scenery is just what I wanted to see!"',
+        choices: [
+          "私は「あの景色を見たい」と人々に言った。",
+          "私は心の中で「この景色を見るのは初めてだ」と思った。",
+          "私は心の中で「この景色こそまさに私が見たかったものだ！」と思った。",
+          "この景色を見たくて、私は自分自身に話しかけた。"
+        ],
+        answer: 2,
+        explain: 'think to oneself =「心の中で思う」。just what I wanted to see =「まさに見たかったもの」。'
+      },
+      {
+        type: "tf",
+        prompt: '本文の内容と合っていますか？\n"Burano is famous for its delicious pasta."',
+        choices: ["True（合っている）", "False（合っていない）"],
+        answer: 1,
+        explain: 'ブラーノ島が有名なのは pasta（パスタ）ではなく lace products（レース製品）。'
+      },
+      {
+        type: "listen",
+        prompt: "音声を聞いて、内容に合うものを選びなさい。",
+        audio: "We have thick fog in winter, so sometimes the fishermen have trouble finding their houses from offshore.",
+        question: "Why are the houses painted in bright colors?",
+        choices: [
+          "Because tourists like colorful houses.",
+          "Because fishermen can find their houses through the fog.",
+          "Because the children paint them.",
+          "Because the houses are very old."
+        ],
+        answer: 1,
+        explain: 'have trouble ~ing =「〜するのに苦労する」。漁師が霧の中で家を見つけるのを助けるため、というのが答え。'
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: "ビートルズの伝説",
+    nameEn: "The Legendary Stage",
+    accent: "s2",
+    bgmTrack: "stage2",
+    enemy: {
+      name: "リズムの守護者",
+      title: "MAESTRO OF MEMORIES",
+      avatar: "🎸",
+      hp: 270,
+      quote: "「音楽の物語を理解した者よ、私のステージに上がってみせろ…！」"
+    },
+    passage: `D: What's your request, Sam?
+S: "In My Life" by the Beatles. It's a present for my grandma.
+D: Great! Does she like this song?
+S: Absolutely! It reminds her of Grandpa. When they were high school students, he sang this song to her as a birthday present. To her, this song is more precious than "Yesterday," "Let It Be," and other famous ones.
+D: What a wonderful story! I guess each person has stories about their favorite songs or musicians.
+D: Do you like the Beatles, Sam?
+S: Yes. They're a legendary British band, and they're still popular today ― about 60 years after their debut.
+D: Right. And they were the most popular band in the world in the 1960s. Actually, in 1964, their songs occupied from No. 1 to 5 on the US hit chart.
+S: Wow, what an amazing record!
+D: Exactly. And my favorite Beatles song is "Ob-La-Di, Ob-La-Da" because it always cheers me up.`,
+    questions: [
+      {
+        type: "vocab",
+        prompt: '本文中の "legendary" の意味として最も適切なものはどれ？',
+        choices: ["伝説的な", "新しい", "ふつうの", "小さな"],
+        answer: 0,
+        explain: 'legendary = 伝説的な。Sam がビートルズを "a legendary British band" と表現している。'
+      },
+      {
+        type: "tf",
+        prompt: '本文の内容と合っていますか？\n"Sam\'s grandma likes \'Yesterday\' more than \'In My Life\'."',
+        choices: ["True（合っている）", "False（合っていない）"],
+        answer: 1,
+        explain: '本文では In My Life の方が "more precious than Yesterday"（Yesterdayより大切）と書かれている。'
+      },
+      {
+        type: "vocab",
+        prompt: '本文中の "request" の意味として最も適切なものはどれ？',
+        choices: ["命令", "リクエスト／お願い", "質問", "答え"],
+        answer: 1,
+        explain: 'request = リクエスト／お願い。DJ が Sam に "What\'s your request?" と尋ねている。'
+      },
+      {
+        type: "listen",
+        prompt: "音声を聞いて、内容に合うものを選びなさい。",
+        audio: "When they were high school students, he sang this song to her as a birthday present.",
+        question: "When did Grandpa sing the song to Grandma?",
+        choices: [
+          "At their wedding.",
+          "When they were elementary school students.",
+          "When they were high school students.",
+          "On her last birthday."
+        ],
+        answer: 2,
+        explain: '"When they were high school students" =「彼らが高校生だった時」。when節を聞き取ろう。'
+      },
+      {
+        type: "tf",
+        prompt: '本文の内容と合っていますか？\n"In 1964, Beatles songs occupied the top 5 spots on the US hit chart."',
+        choices: ["True（合っている）", "False（合っていない）"],
+        answer: 0,
+        explain: '本文 "in 1964, their songs occupied from No. 1 to 5 on the US hit chart." と一致。'
+      },
+      {
+        type: "vocab",
+        prompt: '本文中の "precious" の意味として最も適切なものはどれ？',
+        choices: ["安い", "大切な", "新しい", "うるさい"],
+        answer: 1,
+        explain: 'precious = 大切な、貴重な。"more precious than ~" =「〜よりも大切」。'
+      },
+      {
+        type: "trans",
+        prompt: '次の英文の和訳として最も適切なものを選びなさい。',
+        english: "Their songs occupied from No. 1 to 5 on the US hit chart.",
+        choices: [
+          "彼らの曲はアメリカで5位以下になった。",
+          "彼らの曲はアメリカのヒットチャートに5曲も入っていなかった。",
+          "彼らはアメリカで1位を取ろうとした。",
+          "彼らの曲はアメリカのヒットチャートで1位から5位を占めた。"
+        ],
+        answer: 3,
+        explain: 'occupy =「占める」。"from No.1 to 5" =「1位から5位までを」というワンセットで読もう。'
+      },
+      {
+        type: "listen",
+        prompt: "音声を聞いて、内容に合うものを選びなさい。",
+        audio: "What's your request, Sam? In My Life by the Beatles.",
+        question: "What song does Sam request?",
+        choices: [
+          "Let It Be",
+          "Yesterday",
+          "In My Life",
+          "Ob-La-Di, Ob-La-Da"
+        ],
+        answer: 2,
+        explain: 'Sam が DJ に伝えたリクエスト曲は "In My Life"。ビートルズの名曲。'
+      },
+      {
+        type: "tf",
+        prompt: '本文の内容と合っていますか？\n"The Beatles are an American band."',
+        choices: ["True（合っている）", "False（合っていない）"],
+        answer: 1,
+        explain: '本文 "a legendary British band" とある通り、ビートルズは American ではなく British（イギリス）。'
+      },
+      {
+        type: "vocab",
+        prompt: '本文中の "debut" の意味として最も適切なものはどれ？',
+        choices: ["デビュー／初登場", "引退", "再結成", "コンサート"],
+        answer: 0,
+        explain: 'debut = デビュー／初登場。"about 60 years after their debut" =「デビューから約60年後」。'
+      },
+      {
+        type: "listen",
+        prompt: "音声を聞いて、内容に合うものを選びなさい。",
+        audio: "In My Life by the Beatles. It's a present for my grandma.",
+        question: "Who is the song a present for?",
+        choices: [
+          "Sam's sister",
+          "Sam's mom",
+          "Sam's grandpa",
+          "Sam's grandma"
+        ],
+        answer: 3,
+        explain: '"a present for my grandma" =「私のおばあさんへのプレゼント」。'
+      },
+      {
+        type: "vocab",
+        prompt: '本文中の "cheers me up" の意味として最も適切なものはどれ？',
+        choices: ["私を元気づける", "私を悲しませる", "私を眠らせる", "私を怒らせる"],
+        answer: 0,
+        explain: 'cheer ~ up =「〜を元気づける」。DJ が Ob-La-Di, Ob-La-Da を好きな理由。'
+      },
+      {
+        type: "trans",
+        prompt: '次の英文の和訳として最も適切なものを選びなさい。',
+        english: "It reminds her of Grandpa.",
+        choices: [
+          "彼女はおじいさんにそれを思い出させる。",
+          "その曲は彼女におじいさんのことを思い出させる。",
+          "彼女はその曲をおじいさんに教えた。",
+          "おじいさんはその曲を彼女に伝えた。"
+        ],
+        answer: 1,
+        explain: 'remind A of B =「AにBを思い出させる」。主語 It は In My Life の曲を指している。'
+      },
+      {
+        type: "tf",
+        prompt: '本文の内容と合っていますか？\n"The DJ\'s favorite Beatles song is \'Yesterday\'."',
+        choices: ["True（合っている）", "False（合っていない）"],
+        answer: 1,
+        explain: 'DJ の好きな曲は "Ob-La-Di, Ob-La-Da"。"Yesterday" ではない。'
+      },
+      {
+        type: "listen",
+        prompt: "音声を聞いて、内容に合うものを選びなさい。",
+        audio: "My favorite Beatles song is Ob-La-Di, Ob-La-Da because it always cheers me up.",
+        question: "Why does the DJ like Ob-La-Di, Ob-La-Da?",
+        choices: [
+          "Because it is the newest song.",
+          "Because it always cheers him up.",
+          "Because his grandma loves it.",
+          "Because it was No.1 in 1964."
+        ],
+        answer: 1,
+        explain: 'because節をきちんと聞き取れるかがカギ。"it always cheers me up" を逃さないように！'
+      }
+    ]
+  }
+];
+
+// ============================================================
+//  BGM (Web Audio API chiptune)
+// ============================================================
+const N = {
+  C2:65.41, D2:73.42, E2:82.41, F2:87.31, G2:98.00, A2:110.00, B2:123.47,
+  C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, B3:246.94,
+  C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
+  C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00, B5:987.77,
+  C6:1046.50
+};
+
+const BGM_TRACKS = {
+  // Stage 1: A minor, mysterious adventure, 100 BPM
+  stage1: {
+    bpm: 100,
+    pattern: [
+      // Bar 1 (Am)
+      {m:N.A4,b:N.A2},{m:N.E5},{m:N.C5},{m:N.E5},
+      {m:N.A5,b:N.A2},{m:N.E5},{m:N.C5},{m:N.B4},
+      // Bar 2 (F)
+      {m:N.A4,b:N.F2},{m:N.F5},{m:N.C5},{m:N.F5},
+      {m:N.A5,b:N.F2},{m:N.F5},{m:N.C5},{m:N.A4},
+      // Bar 3 (G)
+      {m:N.G4,b:N.G2},{m:N.D5},{m:N.B4},{m:N.D5},
+      {m:N.G5,b:N.G2},{m:N.D5},{m:N.B4},{m:N.A4},
+      // Bar 4 (Am descending tail)
+      {m:N.A4,b:N.A2},{m:N.E5},{m:N.C5},{m:N.A5},
+      {m:N.G5,b:N.E3},{m:N.F5},{m:N.E5},{m:N.D5}
+    ]
+  },
+  // Stage 2: C major, upbeat rock, 120 BPM
+  stage2: {
+    bpm: 120,
+    pattern: [
+      // Bar 1 (C)
+      {m:N.C5,b:N.C3},{m:N.E5},{m:N.G5},{m:N.E5},
+      {m:N.C6,b:N.C3},{m:N.G5},{m:N.E5},{m:N.D5},
+      // Bar 2 (Am)
+      {m:N.C5,b:N.A2},{m:N.E5},{m:N.A5},{m:N.E5},
+      {m:N.C5,b:N.A2},{m:N.A5},{m:N.E5},{m:N.C5},
+      // Bar 3 (F)
+      {m:N.A4,b:N.F2},{m:N.C5},{m:N.F5},{m:N.C5},
+      {m:N.A5,b:N.F2},{m:N.F5},{m:N.C5},{m:N.A4},
+      // Bar 4 (G)
+      {m:N.B4,b:N.G2},{m:N.D5},{m:N.G5},{m:N.D5},
+      {m:N.B5,b:N.G2},{m:N.G5},{m:N.D5},{m:N.B4}
+    ]
+  }
+};
+
+const bgm = {
+  ctx: null,
+  master: null,
+  playing: false,
+  muted: false,
+  currentTrack: null,
+  step: 0,
+  nextNoteTime: 0,
+  timerId: null,
+  baseGain: 0.28,
+
+  init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : this.baseGain;
+      this.master.connect(this.ctx.destination);
+    } catch(e) {
+      this.ctx = null;
+    }
+  },
+
+  start(trackName) {
+    this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.playing && this.currentTrack === trackName) return;
+    this.stopInternal();
+    this.currentTrack = trackName;
+    this.playing = true;
+    this.step = 0;
+    this.nextNoteTime = this.ctx.currentTime + 0.08;
+    this.scheduler();
+    this.timerId = setInterval(() => this.scheduler(), 25);
+  },
+
+  stop() {
+    this.stopInternal();
+    this.currentTrack = null;
+  },
+
+  stopInternal() {
+    this.playing = false;
+    if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
+  },
+
+  scheduler() {
+    if (!this.ctx || !this.playing) return;
+    const track = BGM_TRACKS[this.currentTrack];
+    if (!track) return;
+    const stepDur = 60 / track.bpm / 2; // 8th note
+    while (this.nextNoteTime < this.ctx.currentTime + 0.1) {
+      const note = track.pattern[this.step];
+      if (note.m) this.playNote(note.m, this.nextNoteTime, stepDur * 0.85, 'square', 0.050);
+      if (note.b) this.playNote(note.b, this.nextNoteTime, stepDur * 2.4, 'triangle', 0.12);
+      this.nextNoteTime += stepDur;
+      this.step = (this.step + 1) % track.pattern.length;
+    }
+  },
+
+  playNote(freq, time, dur, type, vol) {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(vol, time + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(time);
+    osc.stop(time + dur + 0.02);
+  },
+
+  setMuted(muted) {
+    this.muted = muted;
+    if (!this.master) return;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setValueAtTime(this.master.gain.value, now);
+    this.master.gain.linearRampToValueAtTime(this.muted ? 0 : this.baseGain, now + 0.15);
+  },
+
+  toggleMute() {
+    this.setMuted(!this.muted);
+  },
+
+  duck(on) {
+    if (!this.master || this.muted) return;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setValueAtTime(this.master.gain.value, now);
+    this.master.gain.linearRampToValueAtTime(on ? this.baseGain * 0.2 : this.baseGain, now + 0.12);
+  },
+
+  playSE(type) {
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + 0.01;
+    if (type === 'hit') {
+      // Ascending tone
+      this.playNote(N.E5, t, 0.08, 'square', 0.12);
+      this.playNote(N.G5, t + 0.05, 0.10, 'square', 0.12);
+      this.playNote(N.C6, t + 0.10, 0.14, 'square', 0.12);
+    } else if (type === 'miss') {
+      this.playNote(N.A3, t, 0.10, 'sawtooth', 0.10);
+      this.playNote(N.F3, t + 0.08, 0.14, 'sawtooth', 0.10);
+    } else if (type === 'victory') {
+      this.playNote(N.C5, t, 0.14, 'square', 0.10);
+      this.playNote(N.E5, t + 0.14, 0.14, 'square', 0.10);
+      this.playNote(N.G5, t + 0.28, 0.14, 'square', 0.10);
+      this.playNote(N.C6, t + 0.42, 0.30, 'square', 0.12);
+    } else if (type === 'defeat') {
+      this.playNote(N.A4, t, 0.16, 'square', 0.10);
+      this.playNote(N.G4, t + 0.16, 0.16, 'square', 0.10);
+      this.playNote(N.F4, t + 0.32, 0.16, 'square', 0.10);
+      this.playNote(N.D4, t + 0.48, 0.40, 'square', 0.10);
+    }
+  }
+};
+
+// ============================================================
+//  STATE
+// ============================================================
+const state = {
+  screen: 'title',
+  stageIdx: 0,
+  qIdx: 0,
+  userName: '',
+  missesThisStage: 0,
+  totalMisses: 0,
+  maxMisses: 3,
+  enemyHp: 0,
+  enemyMaxHp: 0,
+  combo: 0,
+  bestCombo: 0,
+  correctCount: 0,
+  totalAnswered: 0,
+  totalDamage: 0,
+  answered: false,
+  selected: null,
+  listenPlays: 0,
+  passageOpen: false,
+};
+
+// ============================================================
+//  SPEECH (Web Speech API TTS)
+// ============================================================
+let voicesCache = [];
+function loadVoices() {
+  voicesCache = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+}
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speak(text, onEnd) {
+  if (!window.speechSynthesis) { if (onEnd) onEnd(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.88;
+  u.pitch = 1.0;
+  const enVoice = voicesCache.find(v => /en[-_](US|GB|AU)/i.test(v.lang) && !/Google/i.test(v.name))
+    || voicesCache.find(v => /^en/i.test(v.lang));
+  if (enVoice) u.voice = enVoice;
+  bgm.duck(true);
+  u.onend = () => { bgm.duck(false); if (onEnd) onEnd(); };
+  u.onerror = () => { bgm.duck(false); if (onEnd) onEnd(); };
+  // Safety: in some browsers onend doesn't fire reliably
+  setTimeout(() => bgm.duck(false), Math.max(2500, text.length * 80));
+  window.speechSynthesis.speak(u);
+}
+
+// ============================================================
+//  HELPERS
+// ============================================================
+const $ = sel => document.querySelector(sel);
+const app = () => document.getElementById('app');
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function damageForType(type, isCrit) {
+  const base = { vocab: 15, tf: 16, trans: 26, listen: 22 }[type] || 15;
+  return isCrit ? Math.round(base * 1.6) : base;
+}
+
+// ============================================================
+//  RENDER
+// ============================================================
+function render() {
+  const el = app();
+  switch (state.screen) {
+    case 'title': renderTitle(el); break;
+    case 'intro': renderIntro(el); break;
+    case 'battle': renderBattle(el); break;
+    case 'clear': renderClear(el); break;
+    case 'gameover': renderGameOver(el); break;
+    case 'final': renderFinal(el); break;
+  }
+}
+
+function renderTitle(el) {
+  bgm.stop();
+  el.innerHTML = `
+    <div class="title-screen">
+      <div class="title-emblem">📖⚔️</div>
+      <h1 class="title-main">21H THE FINAL</h1>
+      <p class="title-sub">〜 物 語 の 塔 〜</p>
+      <div class="name-input-wrap">
+        <label class="name-label" for="nameInput">▼ あなたの 名前を 入力 / Enter your name</label>
+        <input type="text" id="nameInput" class="name-input" maxlength="20" placeholder="例: Sakura" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="btn-primary" id="startBtn" disabled>▶ ぼうけんを はじめる</button>
+      <div class="title-rules">
+        <h3>あそびかた</h3>
+        <ul>
+          <li>2つのステージ（合計 <span style="color:var(--gold);font-weight:bold">30 問</span>）で モンスターが まちかまえている。</li>
+          <li>英語の しつもんに 正解すると モンスターに ダメージ！</li>
+          <li>各ステージで <span style="color:var(--red);font-weight:bold">3問まちがえる</span> と GAME OVER！（ライフ ❤️❤️❤️）</li>
+          <li>3連続正解 で つぎの 攻撃が <span style="color:var(--coral);font-weight:bold">クリティカルヒット</span>！</li>
+          <li>もんだいの しゅるい：<span style="color:var(--blue)">語彙</span> / <span style="color:#34d399">T/F</span> / <span style="color:var(--coral)">和訳</span> / <span style="color:var(--purple)">リスニング</span></li>
+          <li style="color:var(--text-dim);font-size:13px">※BGM / リスニング音声 は ブラウザ機能を つかいます。右上の 🔊 で OFF にできます。</li>
+        </ul>
+      </div>
+    </div>
+  `;
+  const startBtn = document.getElementById('startBtn');
+  const nameInput = document.getElementById('nameInput');
+  if (state.userName) nameInput.value = state.userName;
+  const updateBtn = () => { startBtn.disabled = !nameInput.value.trim(); };
+  updateBtn();
+  nameInput.addEventListener('input', updateBtn);
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !startBtn.disabled) startBtn.click();
+  });
+  // Focus input after a tick so layout settles
+  setTimeout(() => nameInput.focus(), 50);
+  startBtn.addEventListener('click', () => {
+    const name = nameInput.value.trim();
+    if (!name) return;
+    state.userName = name.slice(0, 20);
+    state.screen = 'intro';
+    // Pre-warm audio context with a user gesture so BGM works later
+    bgm.init();
+    if (bgm.ctx && bgm.ctx.state === 'suspended') bgm.ctx.resume();
+    render();
+  });
+}
+
+function renderIntro(el) {
+  bgm.stop();
+  const stage = STAGES[state.stageIdx];
+  const accentClass = stage.accent === 's2' ? 's2' : '';
+  el.innerHTML = `
+    <div class="screen-card ${accentClass}">
+      <div class="subtitle">STAGE ${stage.id} / ${STAGES.length}</div>
+      <h2>${stage.name}</h2>
+      <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:var(--text-dim);margin-top:4px;letter-spacing:0.08em">${stage.nameEn}</div>
+      <div class="enemy-reveal">
+        <div class="av">${stage.enemy.avatar}</div>
+        <div class="name">${stage.enemy.name} あらわる！</div>
+        <div class="quote">${stage.enemy.quote}</div>
+      </div>
+      <button class="passage-toggle" id="togglePassage">${state.passageOpen ? '▲ 本文を とじる' : '▼ 本文を 確認する'}</button>
+      ${state.passageOpen ? `<div class="passage-box">${esc(stage.passage).replace(/\n/g,'<br>')}</div>` : ''}
+      <div style="margin-top:18px">
+        <button class="btn-primary" id="enterBtn">⚔ 戦闘開始（全 ${stage.questions.length} 問）</button>
+      </div>
+    </div>
+  `;
+  $('#togglePassage').addEventListener('click', () => {
+    state.passageOpen = !state.passageOpen;
+    render();
+  });
+  $('#enterBtn').addEventListener('click', () => {
+    state.enemyMaxHp = stage.enemy.hp;
+    state.enemyHp = stage.enemy.hp;
+    state.qIdx = 0;
+    state.answered = false;
+    state.selected = null;
+    state.listenPlays = 0;
+    state.missesThisStage = 0;
+    state.screen = 'battle';
+    bgm.start(stage.bgmTrack);
+    render();
+  });
+}
+
+function renderBattle(el) {
+  const stage = STAGES[state.stageIdx];
+  const q = stage.questions[state.qIdx];
+  const enemyHpPct = Math.max(0, state.enemyHp / state.enemyMaxHp) * 100;
+  const stageLabelClass = stage.accent === 's2' ? 's2' : '';
+  const comboHot = state.combo >= 3 ? 'hot' : '';
+  const dmgPreview = damageForType(q.type, state.combo >= 3);
+  const heartsHtml = Array.from({length: state.maxMisses}, (_, i) => {
+    const lost = i < state.missesThisStage;
+    return `<span class="heart ${lost ? 'lost' : ''}">${lost ? '🖤' : '❤️'}</span>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="battle">
+      <div class="battle-header">
+        <span class="stage-label ${stageLabelClass}">STAGE ${stage.id} ・ ${esc(stage.name)}</span>
+        <div class="score-info">
+          <span>Q <strong>${state.qIdx + 1}/${stage.questions.length}</strong></span>
+          <span>正解 <strong>${state.correctCount}</strong></span>
+          <span>BEST <strong>${state.bestCombo}</strong></span>
+        </div>
+      </div>
+
+      <div class="enemy-panel" id="enemyPanel">
+        <div class="enemy-avatar" id="enemyAvatar">${stage.enemy.avatar}</div>
+        <div class="enemy-info">
+          <div class="enemy-title">${stage.enemy.title}</div>
+          <div class="enemy-name">${esc(stage.enemy.name)}</div>
+          <div class="hp-bar-wrapper">
+            <span class="hp-label">HP</span>
+            <div class="hp-bar"><div class="hp-fill" id="enemyHpFill" style="width:${enemyHpPct}%"></div></div>
+            <span class="hp-text">${Math.max(0,state.enemyHp)}/${state.enemyMaxHp}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-stage" id="battleStage"></div>
+
+      <div class="player-panel" id="playerPanel">
+        <div class="player-avatar">🧑‍🎓</div>
+        <div class="player-info">
+          <div class="player-name">${esc(state.userName) || 'あなた'}</div>
+          <div class="hearts-display" id="heartsDisplay">${heartsHtml}</div>
+        </div>
+        <div class="combo-badge ${comboHot}">${state.combo >= 3 ? '⚡' : ''} ${state.combo} HIT</div>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        ${renderQuestionInner(q, dmgPreview)}
+      </div>
+    </div>
+  `;
+
+  bindBattleEvents(q);
+}
+
+function renderQuestionInner(q, dmgPreview) {
+  const labelMap = { vocab: ['vocab', '語彙'], tf: ['tf', 'True / False'], trans: ['trans', '和訳'], listen: ['listen', 'リスニング'] };
+  const [cls, jp] = labelMap[q.type];
+  let body = '';
+  if (q.type === 'trans') {
+    body = `<div class="q-prompt">${esc(q.prompt)}</div>
+            <div class="q-prompt-en">"${esc(q.english)}"</div>`;
+  } else if (q.type === 'listen') {
+    body = `<div class="q-prompt">${esc(q.prompt)}</div>
+            <div class="listen-controls">
+              <button class="listen-btn" id="playAudio"><span class="ico">🔊</span> 音声を再生</button>
+              <span class="play-count" id="playCount">再生回数: ${state.listenPlays}</span>
+            </div>
+            ${state.answered ? `<div style="font-family:'DotGothic16',monospace;font-size:12px;color:var(--text-dim);margin-top:10px;letter-spacing:0.05em">📝 SCRIPT</div><div class="q-prompt-en">"${esc(q.audio)}"</div>` : ''}
+            <div class="q-prompt" style="font-size:15px;color:var(--text-dim);margin-top:10px">▸ ${esc(q.question)}</div>`;
+  } else {
+    body = `<div class="q-prompt">${esc(q.prompt)}</div>`;
+  }
+  const choicesHtml = q.choices.map((c, i) => {
+    let extra = '';
+    if (state.answered) {
+      if (i === q.answer) extra = 'correct';
+      else if (i === state.selected) extra = 'wrong';
+    }
+    return `<button class="answer-btn ${extra}" data-idx="${i}" ${state.answered ? 'disabled' : ''}>
+              <span class="answer-key">${String.fromCharCode(65 + i)}</span>
+              <span>${esc(c)}</span>
+            </button>`;
+  }).join('');
+  const fb = state.answered ? renderFeedback(q) : '';
+  return `
+    <span class="q-type-label ${cls}">${jp}</span>
+    <span class="q-power">⚔ ${dmgPreview} DMG${state.combo >= 3 ? ' ★CRIT' : ''}</span>
+    ${body}
+    <div class="answers">${choicesHtml}</div>
+    ${fb}
+  `;
+}
+
+function renderFeedback(q) {
+  const correct = state.selected === q.answer;
+  const correctText = q.choices[q.answer];
+  const isLast = state.qIdx === STAGES[state.stageIdx].questions.length - 1;
+  const enemyDefeated = state.enemyHp <= 0;
+  const nextLabel = (isLast || enemyDefeated) ? '▶ 結果へ' : '▶ つぎへ';
+  return `
+    <div class="feedback ${correct ? 'good' : 'bad'}">
+      <div class="feedback-header">${correct ? '⚔️ こうかは ばつぐんだ！' : '💥 ミス！ ライフが 1つ 減った…'}</div>
+      <div>${correct ? '' : `正解：<strong>${esc(correctText)}</strong><br>`}${esc(q.explain)}</div>
+      <button class="next-btn" id="nextBtn">${nextLabel}</button>
+    </div>
+  `;
+}
+
+function bindBattleEvents(q) {
+  document.querySelectorAll('.answer-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.answered) return;
+      state.selected = parseInt(btn.dataset.idx, 10);
+      handleAnswer(q);
+    });
+  });
+  const playBtn = document.getElementById('playAudio');
+  if (playBtn) {
+    playBtn.addEventListener('click', () => {
+      playBtn.disabled = true;
+      state.listenPlays++;
+      const pc = document.getElementById('playCount');
+      if (pc) pc.textContent = `再生回数: ${state.listenPlays}`;
+      speak(q.audio, () => { playBtn.disabled = false; });
+    });
+  }
+  const nextBtn = document.getElementById('nextBtn');
+  if (nextBtn) {
+    nextBtn.addEventListener('click', goNext);
+  }
+}
+
+function handleAnswer(q) {
+  state.answered = true;
+  state.totalAnswered++;
+  const correct = state.selected === q.answer;
+  if (correct) {
+    const isCrit = state.combo >= 3;
+    const dmg = damageForType(q.type, isCrit);
+    state.enemyHp = Math.max(0, state.enemyHp - dmg);
+    state.totalDamage += dmg;
+    state.correctCount++;
+    state.combo++;
+    if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+    bgm.playSE('hit');
+    render();
+    requestAnimationFrame(() => flashEnemyHit(dmg, isCrit));
+  } else {
+    state.missesThisStage++;
+    state.totalMisses++;
+    state.combo = 0;
+    bgm.playSE('miss');
+    render();
+    requestAnimationFrame(() => flashPlayerHit());
+  }
+}
+
+function flashEnemyHit(dmg, isCrit) {
+  const av = document.getElementById('enemyAvatar');
+  const panel = document.getElementById('enemyPanel');
+  const stage = document.getElementById('battleStage');
+  if (av) { av.classList.add('hit'); setTimeout(()=>av.classList.remove('hit'), 400); }
+  if (panel) { panel.classList.add('flash-gold'); setTimeout(()=>panel.classList.remove('flash-gold'), 450); }
+  if (stage) {
+    const span = document.createElement('span');
+    span.className = 'damage-num enemy-dmg' + (isCrit ? ' crit' : '');
+    span.textContent = (isCrit ? 'CRIT! ' : '') + '-' + dmg;
+    stage.appendChild(span);
+    setTimeout(() => span.remove(), 1200);
+  }
+}
+
+function flashPlayerHit() {
+  const panel = document.getElementById('playerPanel');
+  const stage = document.getElementById('battleStage');
+  if (panel) { panel.classList.add('flash-red'); setTimeout(()=>panel.classList.remove('flash-red'), 450); }
+  if (stage) {
+    const span = document.createElement('span');
+    span.className = 'damage-num player-dmg';
+    span.textContent = '−1 ❤️';
+    stage.appendChild(span);
+    setTimeout(() => span.remove(), 1200);
+  }
+}
+
+function goNext() {
+  if (state.missesThisStage >= state.maxMisses) {
+    state.screen = 'gameover';
+    render();
+    return;
+  }
+  const stage = STAGES[state.stageIdx];
+  const noMoreQuestions = state.qIdx >= stage.questions.length - 1;
+  if (state.enemyHp <= 0 || noMoreQuestions) {
+    state.screen = 'clear';
+    render();
+    return;
+  }
+  state.qIdx++;
+  state.answered = false;
+  state.selected = null;
+  state.listenPlays = 0;
+  render();
+}
+
+function renderClear(el) {
+  bgm.stop();
+  bgm.playSE('victory');
+  const stage = STAGES[state.stageIdx];
+  const isLast = state.stageIdx >= STAGES.length - 1;
+  const cleared = state.enemyHp <= 0;
+  const accentClass = stage.accent === 's2' ? 's2' : '';
+  el.innerHTML = `
+    <div class="screen-card ${accentClass}">
+      <div class="subtitle">STAGE ${stage.id} ${cleared ? 'CLEAR' : 'COMPLETE'}</div>
+      <div class="victory-emblem">${cleared ? '🏆' : '✨'}</div>
+      <h2>${cleared ? `${esc(stage.enemy.name)} を たおした！` : `ステージ ${stage.id} 終了！`}</h2>
+      <div class="medal">📚 ${esc(stage.nameEn)}</div>
+      <div class="results-grid">
+        <div class="result-card"><div class="lbl">正解数</div><div class="val">${state.correctCount}</div></div>
+        <div class="result-card"><div class="lbl">最高コンボ</div><div class="val">${state.bestCombo}</div></div>
+        <div class="result-card"><div class="lbl">残りライフ</div><div class="val">${state.maxMisses - state.missesThisStage}/${state.maxMisses}</div></div>
+      </div>
+      <button class="btn-primary" id="nextStageBtn">${isLast ? '🏰 最終結果へ' : '▶ つぎの ステージへ'}</button>
+    </div>
+  `;
+  $('#nextStageBtn').addEventListener('click', () => {
+    if (isLast) {
+      state.screen = 'final';
+    } else {
+      state.stageIdx++;
+      state.passageOpen = false;
+      state.screen = 'intro';
+    }
+    render();
+  });
+}
+
+function renderGameOver(el) {
+  bgm.stop();
+  bgm.playSE('defeat');
+  el.innerHTML = `
+    <div class="screen-card game-over">
+      <div class="gameover-emblem">💀</div>
+      <h2>GAME OVER</h2>
+      <div class="subtitle" style="color:var(--text-dim)">${esc(state.userName) || 'プレイヤー'} は ${state.maxMisses}問 まちがえてしまった…<br>本文を 見直して もういちど 挑戦！</div>
+      <div class="results-grid">
+        <div class="result-card"><div class="lbl">正解数</div><div class="val">${state.correctCount}</div></div>
+        <div class="result-card"><div class="lbl">最高コンボ</div><div class="val">${state.bestCombo}</div></div>
+        <div class="result-card"><div class="lbl">ミス</div><div class="val">${state.missesThisStage}/${state.maxMisses}</div></div>
+      </div>
+      <button class="btn-primary" id="retryBtn">↻ もう一度 挑戦する</button>
+    </div>
+  `;
+  $('#retryBtn').addEventListener('click', resetGame);
+}
+
+function renderFinal(el) {
+  bgm.stop();
+  bgm.playSE('victory');
+  const totalQ = STAGES.reduce((s, st) => s + st.questions.length, 0);
+  const acc = state.totalAnswered ? Math.round(100 * state.correctCount / state.totalAnswered) : 0;
+  let rank = 'C', rankColor = 'var(--text-main)', medal = '🎖️';
+  if (acc === 100) { rank = 'S+'; rankColor = 'var(--gold)'; medal = '👑'; }
+  else if (acc >= 90) { rank = 'S'; rankColor = 'var(--gold)'; medal = '🏆'; }
+  else if (acc >= 75) { rank = 'A'; rankColor = 'var(--coral)'; medal = '🥇'; }
+  else if (acc >= 60) { rank = 'B'; rankColor = 'var(--green)'; medal = '🥈'; }
+  else { rank = 'C'; rankColor = 'var(--blue)'; medal = '🥉'; }
+
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const dateStr = `${now.getFullYear()}/${pad(now.getMonth()+1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  el.innerHTML = `
+    <div class="screen-card final-victory">
+      <div class="victory-emblem">${medal}</div>
+      <h1>GAME CLEAR!</h1>
+      <div class="big-congrats">おめでとう！🎉</div>
+      <div class="player-tag">
+        <div class="tag-label">PLAYER</div>
+        <div class="tag-name">${esc(state.userName) || 'プレイヤー'}</div>
+      </div>
+      <div class="teacher-callout">
+        <span class="icon">📸</span>
+        クリアした証として<br>
+        この画面を <strong>RYOTA先生</strong> に<br>
+        見せてね！！
+      </div>
+      <div class="medal" style="color:${rankColor};font-size:28px;margin:14px 0">RANK : ${rank}</div>
+      <div class="results-grid">
+        <div class="result-card"><div class="lbl">正解 / 全問</div><div class="val">${state.correctCount}/${totalQ}</div></div>
+        <div class="result-card"><div class="lbl">正答率</div><div class="val">${acc}%</div></div>
+        <div class="result-card"><div class="lbl">最高コンボ</div><div class="val">${state.bestCombo}</div></div>
+        <div class="result-card"><div class="lbl">総ミス</div><div class="val">${state.totalMisses}</div></div>
+      </div>
+      <div class="clear-stamp">クリア日時 <strong>${dateStr}</strong></div>
+      <button class="btn-primary" id="playAgainBtn">↻ もう一度 プレイ</button>
+    </div>
+  `;
+  $('#playAgainBtn').addEventListener('click', resetGame);
+}
+
+function resetGame() {
+  state.screen = 'title';
+  state.stageIdx = 0;
+  state.qIdx = 0;
+  state.missesThisStage = 0;
+  state.totalMisses = 0;
+  state.enemyHp = 0;
+  state.enemyMaxHp = 0;
+  state.combo = 0;
+  state.bestCombo = 0;
+  state.correctCount = 0;
+  state.totalAnswered = 0;
+  state.totalDamage = 0;
+  state.answered = false;
+  state.selected = null;
+  state.listenPlays = 0;
+  state.passageOpen = false;
+  // state.userName is intentionally preserved so the same player can retry quickly
+  render();
+}
+
+// ============================================================
+//  MUTE BUTTON
+// ============================================================
+const muteBtn = document.getElementById('muteBtn');
+function updateMuteBtn() {
+  muteBtn.textContent = bgm.muted ? '🔇' : '🔊';
+  muteBtn.classList.toggle('muted', bgm.muted);
+  muteBtn.title = bgm.muted ? 'BGM OFF（クリックでON）' : 'BGM ON（クリックでOFF）';
+}
+muteBtn.addEventListener('click', () => {
+  bgm.toggleMute();
+  updateMuteBtn();
+});
+updateMuteBtn();
+
+// ============================================================
+//  INIT
+// ============================================================
+render();
+</script>
+</body>
+</html>
